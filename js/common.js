@@ -94,6 +94,23 @@
     });
   }
 
+  function nextDelivery(now) {
+    now = now || nowIST();
+    const today = todaysDeliveries(now);
+    for (let i = 0; i < today.length; i++) {
+      if (today[i].status !== "delivered") {
+        const entry = Object.assign({}, today[i]);
+        entry.whenLabel = "Today";
+        return entry;
+      }
+    }
+    const tomorrow = addDays(startOfDay(now), 1);
+    const result = mealsForDate(tomorrow, now);
+    const entry = Object.assign({}, result.meals[0]);
+    entry.whenLabel = "Tomorrow";
+    return entry;
+  }
+
   function startOfDay(d) {
     return new Date(d.getFullYear(), d.getMonth(), d.getDate());
   }
@@ -249,6 +266,7 @@
     formatINR: formatINR,
     formatDayTime: formatDayTime,
     todaysDeliveries: todaysDeliveries,
+    nextDelivery: nextDelivery,
     scheduleDays: scheduleDays,
     mealsForDate: mealsForDate,
     bindCancelButtons: bindCancelButtons,
